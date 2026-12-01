@@ -26,6 +26,8 @@ namespace InfluxDB3.Client.Config;
 /// <item>- DisableServerCertificateValidation: Disable server SSL certificate validation. Default to 'false'.</item>
 /// <item>- DisableCertificateRevocationListCheck: Disable SSL certificate revocation list (CRL) checking. Default to 'false'.</item>
 /// <item>- SslRootsFilePath: SSL root certificates file path.</item>
+/// <item>- ClientCertificateFilePath: SSL client certificate file path.</item>
+/// <item>- ClientCertificateFilePassword: SSL client pfx certificate file password.</item>
 /// <item>- Proxy: The HTTP proxy URL. Default is not set.</item>
 /// <item>- WriteOptions: Write options.</item>
 /// <item>- QueryOptions Query options.</item>
@@ -209,6 +211,16 @@ public class ClientConfig
     /// SSL root certificates file path.
     /// </summary>
     public string? SslRootsFilePath { get; set; }
+
+    /// <summary>
+    /// SSL client certificate file path.
+    /// </summary>
+    public string? ClientCertificateFilePath { get; set; }
+
+    /// <summary>
+    /// ClientCertificateFilePassword: SSL client pfx certificate file password.
+    /// </summary>
+    public string? ClientCertificateFilePassword { get; set; }
 
     /// <summary>
     /// The HTTP proxy URL. Default is not set.

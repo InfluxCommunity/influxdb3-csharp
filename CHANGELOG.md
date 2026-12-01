@@ -1,5 +1,9 @@
 ## 1.11.0 [unreleased]
 
+### Features
+
+1. [#375](https://github.com/InfluxCommunity/influxdb3-csharp/pull/375): Support config mTLS.
+
 ### Bug Fixes
 
 1. [#318](https://github.com/InfluxCommunity/influxdb3-csharp/pull/318):
