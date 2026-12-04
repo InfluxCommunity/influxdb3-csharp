@@ -34,6 +34,9 @@ commands:
             mkdir -p /tmp/artifacts
             mkdir test-results
       - run:
+          name: Generate self-signed certificates
+          command: bash Client.Test/TestData/generate-self-signed-cert.sh
+      - run:
           name: Run tests
           command: |
             # VSTest uses incorrect Linux ARM64 open flags when verifying artifact directories.
@@ -42,6 +45,12 @@ commands:
               export VSTEST_DISABLE_ARTIFACTS_DIRECTORY_VERIFICATION=1
             fi
             dotnet test << parameters.project >> --collect "Xplat Code Coverage" --logger "junit;LogFilePath=../test-results/test-result.xml"
+      - run:
+          name: Remove self-signed certificates
+          command: |
+            rm -rf Client.Test/TestData/ClientCerts/* \
+              Client.Test/TestData/ServerCerts/*
+          when: always
       - run:
           name: Coverage Report
           command: |

@@ -7,6 +7,7 @@ using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Runtime.Serialization;
 using System.Runtime.Serialization.Json;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -1045,6 +1046,13 @@ namespace InfluxDB3.Client
                 handler.ServerCertificateCustomValidationCallback =
                     ServerCertificateCustomValidations.CreateCustomCertificatesValidationCallback(
                         config.SslRootsFilePath, config.DisableCertificateRevocationListCheck);
+            }
+
+            // TODO handle p12, and separate crt and key, validate...., netstandard2.0 and netstandard2.1 does not support CreateFromPemFile
+            if (config.ClientCertificateFilePath != null)
+            {
+                handler.ClientCertificateOptions = ClientCertificateOption.Manual;
+                handler.ClientCertificates.Add(new X509Certificate2(config.ClientCertificateFilePath, config.ClientCertificateFilePassword));
             }
 
             if (config.DisableCertificateRevocationListCheck)

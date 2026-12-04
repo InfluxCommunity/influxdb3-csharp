@@ -23,7 +23,7 @@ public abstract class MockHttpsServerTest
             HostingScheme = HostingScheme.Https,
             CertificateSettings = new WireMockCertificateSettings
             {
-                X509CertificateFilePath = "./TestData/ServerCert/server.p12",
+                X509CertificateFilePath = "./TestData/ServerCerts/server.p12",
                 X509CertificatePassword = "password12"
             }
         });
