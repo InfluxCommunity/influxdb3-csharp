@@ -150,7 +150,7 @@ public class InfluxDBClientQueryTest : MockServerTest
         {
             Schema = schema,
             RecordBatches = new List<RecordBatch> { recordBatch }
-        }, null, null, null);
+        }, null, null, null, false);
         using var client = new InfluxDBClient(new ClientConfig
         {
             Host = testWebFactory.GetAddress(),
@@ -187,7 +187,7 @@ public class InfluxDBClientQueryTest : MockServerTest
         {
             Schema = schema,
             RecordBatches = new List<RecordBatch> { recordBatch }
-        }, null, null, null);
+        }, null, null, null, false);
         using var client = new InfluxDBClient(new ClientConfig
         {
             Host = testWebFactory.GetAddress(),

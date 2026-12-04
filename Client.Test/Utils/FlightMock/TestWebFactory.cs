@@ -23,10 +23,11 @@ public class TestWebFactory : IDisposable
         SimpleProducer? simpleProducer,
         string serverPfxCert,
         string serverPfxCertPassword,
-        string clientRootCaPath
+        string clientRootCaPath,
+        bool isMtls
     )
     {
-        _host = WebHostBuilder(simpleProducer, serverPfxCert, serverPfxCertPassword, clientRootCaPath)
+        _host = WebHostBuilder(simpleProducer, serverPfxCert, serverPfxCertPassword, clientRootCaPath, isMtls)
             .Build(); //Create the server
         _host.Start();
         var addressInfo = _host.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>();
@@ -47,7 +48,8 @@ public class TestWebFactory : IDisposable
         SimpleProducer? simpleProducer,
         string serverPfxCert,
         string serverPfxCertPassword,
-        string clientRootCaPath
+        string clientRootCaPath,
+        bool isMtls
     )
     {
         return Host.CreateDefaultBuilder()
@@ -65,7 +67,7 @@ public class TestWebFactory : IDisposable
                                 {
                                     httpsOptions.ServerCertificate =
                                         new X509Certificate2(serverPfxCert, serverPfxCertPassword);
-                                    if (clientRootCaPath != null)
+                                    if (isMtls)
                                     {
                                         httpsOptions.ClientCertificateMode = ClientCertificateMode.RequireCertificate;
                                         httpsOptions.ClientCertificateValidation = (certificate, chain, _) =>

@@ -260,6 +260,7 @@ public class InfluxDBClientHttpsTest : MockHttpsServerTest
         string? ClientCertPath,
         string? ClientCertPassword,
         string ServerRootCaPath,
+        bool IsMtls,
         bool ExpectSuccess
     );
 
@@ -270,6 +271,7 @@ public class InfluxDBClientHttpsTest : MockHttpsServerTest
             null,
             null,
             ServerRootCaPath,
+            false,
             true
         ),
         new TlsTest(
@@ -277,6 +279,15 @@ public class InfluxDBClientHttpsTest : MockHttpsServerTest
             null,
             null,
             ClientRootCaPath,
+            false,
+            false
+        ),
+        new TlsTest(
+            "Tls fail with null server ca root",
+            null,
+            null,
+            null,
+            false,
             false
         ),
         new TlsTest(
@@ -284,6 +295,7 @@ public class InfluxDBClientHttpsTest : MockHttpsServerTest
             ClientCertificatePath,
             Password,
             ServerRootCaPath,
+            true,
             true
         ),
         new TlsTest(
@@ -291,6 +303,7 @@ public class InfluxDBClientHttpsTest : MockHttpsServerTest
             ServerCertificatePath,
             Password,
             ServerRootCaPath,
+            true,
             false
         ),
         new TlsTest(
@@ -298,6 +311,15 @@ public class InfluxDBClientHttpsTest : MockHttpsServerTest
             ClientCertificatePath,
             "wrong password",
             ServerRootCaPath,
+            true,
+            false
+        ),
+        new TlsTest(
+            "mtls fail with null client certificate",
+            null,
+            null,
+            ServerRootCaPath,
+            true,
             false
         )
     };
@@ -305,7 +327,8 @@ public class InfluxDBClientHttpsTest : MockHttpsServerTest
     private TestWebFactory CreateSecureServer(
         string serverCertPath,
         string serverCertPassword,
-        string clientRootCaPath
+        string clientRootCaPath,
+        bool isMtls
     )
     {
         var stringField = new Field("measurement", StringType.Default, true);
@@ -318,7 +341,7 @@ public class InfluxDBClientHttpsTest : MockHttpsServerTest
         {
             Schema = schema,
             RecordBatches = new List<RecordBatch> { recordBatch }
-        }, serverCertPath, serverCertPassword, clientRootCaPath);
+        }, serverCertPath, serverCertPassword, clientRootCaPath, isMtls);
     }
 
     [Test]
@@ -329,7 +352,8 @@ public class InfluxDBClientHttpsTest : MockHttpsServerTest
             using var testWebFactory = CreateSecureServer(
                 ServerCertificatePath,
                 Password,
-                tlsCase.ClientCertPath != null ? ClientRootCaPath : null
+                ClientRootCaPath,
+                tlsCase.IsMtls
             );
 
             var clientConfig = new ClientConfig
@@ -389,7 +413,8 @@ public class InfluxDBClientHttpsTest : MockHttpsServerTest
             using var testWebFactory = CreateSecureServer(
                 ServerCertificatePath,
                 Password,
-                tlsCase.ClientCertPath != null ? ClientRootCaPath : null
+                ClientRootCaPath,
+                tlsCase.IsMtls
             );
 
             var clientConfig = new ClientConfig
