@@ -16,6 +16,7 @@ using WireMock.ResponseBuilders;
 
 namespace InfluxDB3.Client.Test;
 
+// Please run generate-self-signed-cert.sh script before run these TLS/mTLS tests.
 public class InfluxDBClientHttpsTest : MockHttpsServerTest
 {
     private InfluxDBClient _client;
@@ -323,7 +324,6 @@ public class InfluxDBClientHttpsTest : MockHttpsServerTest
     [Test]
     public async Task WriteWithSecureServer()
     {
-        // Please run generate-self-signed-cert.sh script before run these TLS/mTLS tests.
         foreach (var tlsCase in TlsCases())
         {
             using var testWebFactory = CreateSecureServer(
@@ -384,7 +384,6 @@ public class InfluxDBClientHttpsTest : MockHttpsServerTest
     [Test]
     public async Task QueryWithSecureServer()
     {
-        // Please run generate-self-signed-cert.sh script before run these TLS/mTLS tests.
         foreach (var tlsCase in TlsCases())
         {
             using var testWebFactory = CreateSecureServer(
