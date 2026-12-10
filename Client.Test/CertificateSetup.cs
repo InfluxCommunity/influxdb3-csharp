@@ -11,18 +11,6 @@ public class CertificateSetup
     [OneTimeSetUp]
     public void EnsureCertificatesExist()
     {
-        var directory = new DirectoryInfo(AppDomain.CurrentDomain.BaseDirectory);
-        while (directory != null && !File.Exists(Path.Combine(directory.FullName, "Client.Test.csproj")))
-        {
-            directory = directory.Parent;
-        }
-
-        if (directory == null)
-        {
-            throw new InvalidOperationException("Could not locate Client.Test.csproj to generate test certificates.");
-        }
-
-        var testData = Path.Combine(directory.FullName, "TestData");
         var outputTestData = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TestData");
         var certificates = new[]
         {
@@ -32,6 +20,23 @@ public class CertificateSetup
             "ClientCerts/rootCA.pem",
             "ClientCerts/client.p12"
         };
+
+        var directory = new DirectoryInfo(AppDomain.CurrentDomain.BaseDirectory);
+        while (directory != null && !File.Exists(Path.Combine(directory.FullName, "Client.Test.csproj")))
+        {
+            directory = directory.Parent;
+        }
+
+        if (directory == null)
+        {
+            if (certificates.All(path => File.Exists(Path.Combine(outputTestData, path))))
+            {
+                return;
+            }
+            throw new InvalidOperationException("Could not locate Client.Test.csproj to generate test certificates.");
+        }
+
+        var testData = Path.Combine(directory.FullName, "TestData");
 
         if (certificates.Any(path => !File.Exists(Path.Combine(testData, path))))
         {
