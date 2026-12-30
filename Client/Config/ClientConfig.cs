@@ -213,7 +213,9 @@ public class ClientConfig
     public string? SslRootsFilePath { get; set; }
 
     /// <summary>
-    /// SSL client certificate file path.
+    /// SSL client certificate file path. On .NET 6 and later, intermediate certificates in a PFX
+    /// are used to construct the client certificate chain. .NET Standard targets require the
+    /// intermediates to be available in the local certificate stores.
     /// </summary>
     public string? ClientCertificateFilePath { get; set; }
 

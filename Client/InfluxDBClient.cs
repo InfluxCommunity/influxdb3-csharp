@@ -5,6 +5,9 @@ using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
+#if NET8_0_OR_GREATER
+using System.Net.Security;
+#endif
 using System.Runtime.Serialization;
 using System.Runtime.Serialization.Json;
 using System.Security.Cryptography.X509Certificates;
@@ -1019,6 +1022,12 @@ namespace InfluxDB3.Client
 
         private static HttpClient CreateHttpClient(ClientConfig config)
         {
+#if NET8_0_OR_GREATER
+            if (config.ClientCertificateFilePath != null)
+            {
+                return CreateHttpClientWithCertificateChain(config);
+            }
+#endif
             var handler = new HttpClientHandler();
             if (handler.SupportsRedirectConfiguration)
             {
@@ -1048,7 +1057,6 @@ namespace InfluxDB3.Client
                         config.SslRootsFilePath, config.DisableCertificateRevocationListCheck);
             }
 
-            // TODO handle p12, and separate crt and key, validate...., netstandard2.0 and netstandard2.1 does not support CreateFromPemFile
             if (config.ClientCertificateFilePath != null)
             {
                 handler.ClientCertificateOptions = ClientCertificateOption.Manual;
@@ -1065,6 +1073,40 @@ namespace InfluxDB3.Client
 
             return client;
         }
+
+#if NET8_0_OR_GREATER
+        private static HttpClient CreateHttpClientWithCertificateChain(ClientConfig config)
+        {
+            var certificates = new X509Certificate2Collection();
+            certificates.Import(config.ClientCertificateFilePath!, config.ClientCertificateFilePassword,
+                X509KeyStorageFlags.DefaultKeySet);
+            var certificate = certificates.Cast<X509Certificate2>().FirstOrDefault(c => c.HasPrivateKey)
+                ?? throw new InvalidOperationException("The client certificate file does not contain a certificate with a private key.");
+            certificates.Remove(certificate);
+
+            var handler = new SocketsHttpHandler
+            {
+                AllowAutoRedirect = config.AllowHttpRedirects,
+                AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate,
+                Proxy = config.Proxy
+            };
+            handler.SslOptions.ClientCertificateContext = SslStreamCertificateContext.Create(certificate, certificates);
+
+            if (config.DisableServerCertificateValidation || config.SslRootsFilePath != null)
+            {
+                var validate = config.DisableServerCertificateValidation
+                    ? ServerCertificateCustomValidations.CreateSkipValidationCallback()
+                    : ServerCertificateCustomValidations.CreateCustomCertificatesValidationCallback(
+                        config.SslRootsFilePath!, config.DisableCertificateRevocationListCheck);
+                handler.SslOptions.RemoteCertificateValidationCallback = (sender, remoteCertificate, chain, errors) =>
+                    validate(null!, remoteCertificate as X509Certificate2, chain, errors);
+            }
+
+            var client = new HttpClient(handler);
+            client.DefaultRequestHeaders.UserAgent.ParseAdd(AssemblyHelper.GetUserAgent());
+            return client;
+        }
+#endif
 
         private static void _setAuthenticationHeader(HttpClient httpClient, ClientConfig config)
         {
