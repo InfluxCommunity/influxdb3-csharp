@@ -26,6 +26,11 @@ public class CustomSslCertsExample
             Token = token,
             Database = database,
             SslRootsFilePath = sslRootsFilePath,
+
+            // Optional: Configure client certificate send to the server for mTLS authentication.
+            // ClientCertificateFilePath = "path/to/client/file.p12",
+            // ClientCertificateFilePassword = "password",
+
             Proxy = proxyUrl == null
                 ? null
                 : new WebProxy

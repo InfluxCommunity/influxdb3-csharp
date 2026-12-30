@@ -20,13 +20,13 @@ public class ServerCertificateCustomValidationsTest
     public void SetUp()
     {
         _message = new Mock<HttpRequestMessage>().Object;
-        _certificate = new X509Certificate2("./TestData/ServerCert/server.pem");
+        _certificate = new X509Certificate2("./TestData/ServerCerts/server.pem");
         _certificates = new X509Certificate2Collection(_certificate);
         _chain = new X509Chain();
         _chain.Build(_certificate);
 
         _callback = ServerCertificateCustomValidations.CreateCustomCertificatesValidationCallback(
-            "./TestData/ServerCert/rootCA.pem", true);
+            "./TestData/ServerCerts/rootCA.pem", true);
     }
 
     [TearDown]
@@ -99,7 +99,7 @@ public class ServerCertificateCustomValidationsTest
     public void IsRootCertificateSelfSigned_SelfSignedCertificate()
     {
         var chain = new X509Chain();
-        chain.ChainPolicy.ExtraStore.Add(new X509Certificate2("./TestData/ServerCert/rootCA.pem"));
+        chain.ChainPolicy.ExtraStore.Add(new X509Certificate2("./TestData/ServerCerts/rootCA.pem"));
         chain.Build(_certificate);
         var isSelfSigned = ServerCertificateCustomValidations.IsRootCertificateSelfSigned(chain);
         Assert.That(isSelfSigned, Is.True);
@@ -109,7 +109,7 @@ public class ServerCertificateCustomValidationsTest
     public void IsRootCertificateSelfSigned_ServerPemWithoutRootCA()
     {
         var partialChain = new X509Chain();
-        partialChain.Build(new X509Certificate2("./TestData/ServerCert/server.pem"));
+        partialChain.Build(new X509Certificate2("./TestData/ServerCerts/server.pem"));
         var isSelfSigned = ServerCertificateCustomValidations.IsRootCertificateSelfSigned(partialChain);
         Assert.That(isSelfSigned, Is.False);
     }
