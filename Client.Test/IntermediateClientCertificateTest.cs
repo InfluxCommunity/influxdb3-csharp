@@ -18,14 +18,14 @@ public class IntermediateClientCertificateTest
     [TestCase(false)]
     public async Task WriteWithIntermediateIssuedClientPfx(bool trustClientRoot)
     {
-        
         var directory = Path.Combine(TestContext.CurrentContext.WorkDirectory, Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);
         try
         {
             using var rootKey = RSA.Create(2048);
             var rootRequest = CreateCaRequest("CN=Test Client Root", rootKey, 1);
-            using var root = rootRequest.CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(7));
+            using var root =
+                rootRequest.CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(7));
 
             using var intermediateKey = RSA.Create(2048);
             var intermediateRequest = CreateCaRequest("CN=Test Client Intermediate", intermediateKey, 0);
@@ -37,7 +37,8 @@ public class IntermediateClientCertificateTest
             var clientRequest = new CertificateRequest("CN=Test Client", clientKey, HashAlgorithmName.SHA256,
                 RSASignaturePadding.Pkcs1);
             clientRequest.CertificateExtensions.Add(new X509BasicConstraintsExtension(false, false, 0, true));
-            clientRequest.CertificateExtensions.Add(new X509KeyUsageExtension(X509KeyUsageFlags.DigitalSignature, true));
+            clientRequest.CertificateExtensions.Add(new X509KeyUsageExtension(X509KeyUsageFlags.DigitalSignature,
+                true));
             clientRequest.CertificateExtensions.Add(new X509EnhancedKeyUsageExtension(
                 new OidCollection { new Oid("1.3.6.1.5.5.7.3.2") }, true));
             using var clientPublic = clientRequest.Create(intermediate, DateTimeOffset.UtcNow.AddMinutes(-30),
@@ -58,7 +59,8 @@ public class IntermediateClientCertificateTest
                 Assert.That(imported.Count, Is.EqualTo(3));
                 Assert.That(imported.Find(X509FindType.FindByThumbprint, intermediate.Thumbprint, false).Count,
                     Is.EqualTo(1), "PFX must contain the intermediate");
-                Assert.That(imported.Find(X509FindType.FindByThumbprint, clientCertificate.Thumbprint, false)[0].HasPrivateKey,
+                Assert.That(
+                    imported.Find(X509FindType.FindByThumbprint, clientCertificate.Thumbprint, false)[0].HasPrivateKey,
                     Is.True);
             }
             finally
@@ -98,7 +100,8 @@ public class IntermediateClientCertificateTest
             }
             else
             {
-                Assert.ThrowsAsync<HttpRequestException>(async () => await client.WriteRecordAsync("mem,tag=a field=1"));
+                Assert.ThrowsAsync<HttpRequestException>(async () =>
+                    await client.WriteRecordAsync("mem,tag=a field=1"));
             }
         }
         finally
@@ -111,7 +114,8 @@ public class IntermediateClientCertificateTest
     {
         var request = new CertificateRequest(subject, key, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
         request.CertificateExtensions.Add(new X509BasicConstraintsExtension(true, true, pathLength, true));
-        request.CertificateExtensions.Add(new X509KeyUsageExtension(X509KeyUsageFlags.KeyCertSign | X509KeyUsageFlags.CrlSign, true));
+        request.CertificateExtensions.Add(
+            new X509KeyUsageExtension(X509KeyUsageFlags.KeyCertSign | X509KeyUsageFlags.CrlSign, true));
         request.CertificateExtensions.Add(new X509SubjectKeyIdentifierExtension(request.PublicKey, false));
         return request;
     }
